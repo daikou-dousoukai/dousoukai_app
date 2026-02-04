@@ -1,12 +1,14 @@
 import streamlit as st
 import gspread
+import json
 from oauth2client.service_account import ServiceAccountCredentials
 
 # --- Googleスプレッドシート設定 ---
 scope = ["https://spreadsheets.google.com/feeds", "https://www.googleapis.com/auth/drive"]
 
 # service_account.json はGCPで作った鍵ファイル
-creds = ServiceAccountCredentials.from_json_keyfile_name("service_account.json", scope)
+service_account_info = st.secrets["gcp_service_account"]
+creds = ServiceAccountCredentials.from_json_keyfile_dict(service_account_info, scope)
 client = gspread.authorize(creds)
 
 # スプレッドシートを開く（タイトル名を指定）
@@ -37,3 +39,4 @@ if name:
         if st.button("送信"):
             sheet.append_row([name, status, transport, other_text])
             st.success("これでアンケートは終了です。ご協力ありがとうございました。")
+
